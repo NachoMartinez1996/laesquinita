@@ -19,6 +19,7 @@ jobs:
           node tests/domain.test.mjs
           node tests/extended.test.mjs
           node --experimental-default-type=module tests/audit.test.mjs
+          node --experimental-default-type=module tests/audit-view.test.mjs
       - name: Install browser
         run: |
           npm install --no-save --no-package-lock playwright@1.52.0

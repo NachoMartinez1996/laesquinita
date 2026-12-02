@@ -50,3 +50,21 @@ dialog{max-inline-size:calc(100% - 24px);overflow:auto}
 
 /* Explicit minmax tracks for all label grids; native date inputs can otherwise impose a min-content width. */
 label{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:auto minmax(0,1fr)}.audit-entry{border-bottom:1px solid var(--border);padding:12px 0;min-width:0}.audit-entry summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}.audit-change{min-width:0;max-width:100%;margin:10px 0}.audit-change pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;background:#f3f5f2;padding:8px;border-radius:6px;max-width:100%;overflow:auto}input[type=date]{display:block;min-width:0;max-width:100%;width:100%}input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}header,footer{max-width:100%;width:100%}@media(max-width:800px){.login{width:auto;max-width:calc(100% - 24px)}.mobile-section{grid-template-columns:minmax(0,1fr)}.header-session{flex:1 1 100%}.line>div:first-child{flex:1 1 100%}.line .actions{flex:1 1 100%}.panel{width:100%;padding:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:340px){.metrics{grid-template-columns:minmax(0,1fr)}}
+/* Readable audit trail: technical values remain in the original record. */
+.audit-entry>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:12px;border-radius:8px;background:#f3f7f4}
+.audit-entry>summary::-webkit-details-marker{display:none}
+.audit-entry>summary::after{content:"+";grid-column:2;grid-row:1;font-size:1.2rem;color:#21695b}
+.audit-entry[open]>summary::after{content:"−"}
+.audit-heading{grid-column:1;font-weight:750}
+.audit-meta{font-size:.8rem;color:#52685c;overflow-wrap:anywhere;font-weight:400}
+.audit-entry>summary .audit-meta{grid-column:1}
+.audit-stock{font-size:.82rem;color:#21695b;grid-column:1}
+.audit-body{padding:8px 4px 4px;min-width:0}
+.audit-note{font-weight:650}
+.audit-change{border:1px solid var(--border);border-radius:8px;padding:12px}
+.audit-change h4{font-size:.95rem;margin:0 0 8px;overflow-wrap:anywhere}
+.audit-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;padding:7px 0;border-top:1px solid #e5ebe7;font-size:.88rem;overflow-wrap:anywhere}
+.audit-old{color:#61746a;font-weight:400}
+.audit-technical summary{font-size:.8rem;color:#52685c}
+.audit-technical pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.75rem;background:#f3f5f2;padding:8px}
+@media(max-width:480px){.audit-field{grid-template-columns:minmax(0,1fr);gap:3px}.audit-body{padding-inline:0}}

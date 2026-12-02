@@ -29,3 +29,6 @@ Antes del uso comercial, sincronizar todos los dispositivos, cerrar turnos y act
 
 ## 2.3.1
 Validación del signo en consumos, mermas y reposiciones, arqueo detallado, pruebas de auditoría y suite de seguridad en Firebase Emulator con proyecto demo aislado. Las reglas nuevas deben publicarse manualmente, preferentemente después de que las pruebas del emulador pasen. No usar una versión anterior para operar una vez publicadas. El emulador nunca usa datos reales.
+
+## 2.3.2
+Presentación legible de la bitácora: nombres, cambios de campos, importes, cantidades y fechas argentinas; datos técnicos plegados opcionales, búsqueda y filtros. Sin cambios de reglas, modelo ni registros existentes.
