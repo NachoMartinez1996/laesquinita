@@ -1,0 +1,26 @@
+name: La Esquinita - quality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Domain tests
+        run: |
+          node tests/domain.test.mjs
+          node tests/extended.test.mjs
+      - name: Install browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.52.0
+          npx playwright install --with-deps chromium
+      - name: Browser smoke tests
+        run: node tests/browser.test.mjs
