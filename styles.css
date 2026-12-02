@@ -47,3 +47,6 @@ dialog{max-inline-size:calc(100% - 24px);overflow:auto}
  #report-summary .metric strong{overflow-wrap:anywhere}
 }
 @media(max-width:340px){.metrics{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:minmax(0,1fr)}}
+
+/* Explicit minmax tracks for all label grids; native date inputs can otherwise impose a min-content width. */
+label{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:auto minmax(0,1fr)}.audit-entry{border-bottom:1px solid var(--border);padding:12px 0;min-width:0}.audit-entry summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}.audit-change{min-width:0;max-width:100%;margin:10px 0}.audit-change pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;background:#f3f5f2;padding:8px;border-radius:6px;max-width:100%;overflow:auto}input[type=date]{display:block;min-width:0;max-width:100%;width:100%}input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}header,footer{max-width:100%;width:100%}@media(max-width:800px){.login{width:auto;max-width:calc(100% - 24px)}.mobile-section{grid-template-columns:minmax(0,1fr)}.header-session{flex:1 1 100%}.line>div:first-child{flex:1 1 100%}.line .actions{flex:1 1 100%}.panel{width:100%;padding:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:340px){.metrics{grid-template-columns:minmax(0,1fr)}}
