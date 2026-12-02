@@ -39,6 +39,10 @@ try{
  await commit(B,op("inventoryImport",{uid:"b",email:"b@example.com",actor:"B",source}));
  assert.equal(Object.values((await read(B)).productos).find(p=>p.nombre==="Nuevo producto").cantidad,3);
  await assertFails(set(ref(B,path+"/ventas/"+sale.id),null));
+ const restockSource=[{nombre:"Nuevo producto",cantidad:7}];
+ await assertFails(update(ref(A,path),planCommit(await read(A),op("inventoryRestock",{source:restockSource}),serverTimestamp()).patch));
+ await commit(B,op("inventoryRestock",{uid:"b",email:"b@example.com",actor:"B",source:restockSource}));
+ assert.equal(Object.values((await read(B)).productos).find(p=>p.nombre==="Nuevo producto").cantidad,10);
  await commit(B,op("open",{uid:"b",email:"b@example.com",actor:"B",cash:0}));
  assert.equal((await read(A)).turnos.activo.uid,"b");
  console.log("Reglas: altas válidas, historial protegido, permisos, revisión, aislamiento y relevo OK");
