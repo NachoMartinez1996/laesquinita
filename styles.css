@@ -1,1 +1,49 @@
 :root{font:16px system-ui,sans-serif;color:#233b33;background:#f3f5f2;--green:#153d37;--border:#d9e2db}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}header{background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:12px}.brand{display:flex;align-items:center;gap:12px}.brand img{border-radius:10px}.brand strong{display:block;font-size:1.2rem}.brand small{color:#d2e5dd}button,input,select{font:inherit}button{padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:white;color:#153d37;font-weight:650;cursor:pointer}.primary{background:#21695b;color:white;border-color:#21695b}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b88a30;outline-offset:2px}#workspace{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:80vh}aside{background:white;padding:20px 14px;border-right:1px solid var(--border)}aside nav{display:grid;gap:6px}nav button{text-align:left;border-color:transparent}nav button[aria-current]{background:#e0eee7}#identity{font-size:.85rem;overflow-wrap:anywhere}.content{padding:clamp(16px,3vw,40px);max-width:1440px}h1{font-size:clamp(1.7rem,3vw,2.5rem);margin:0 0 20px;letter-spacing:-.03em}h2{font-size:1.2rem;margin:0 0 14px}.eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.12em;color:#52766a}.panel,.metric{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #153d370b}.login{max-width:480px;margin:40px auto}.login form{border-block:1px solid var(--border);padding:16px 0;margin:16px 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.metric strong{display:block;font-size:1.6rem;margin-top:8px}.columns{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.title-row,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.line{padding:12px 0;border-bottom:1px solid #e5ebe7}.line small{display:block;color:#53665a}.line:last-child{border:0}.actions{justify-content:flex-end}.actions button{padding:8px 10px}label{display:grid;gap:5px;margin-bottom:12px;font-weight:650;font-size:.9rem}input,select{width:100%;padding:10px;border:1px solid #b8c9bd;border-radius:7px;background:white;min-height:44px;color:inherit}.total{font-size:2rem;font-weight:750}.muted{color:#5b7064}.error{color:#aa2525}#notice:not(:empty){padding:10px;background:#fff3d8;border-radius:8px}dialog{width:min(520px,calc(100% - 24px));max-height:90vh;border:0;border-radius:14px;padding:22px;color:inherit}dialog::backdrop{background:#102f2b99}video{width:100%;max-height:280px;background:#111}footer{text-align:center;font-size:.8rem;padding:20px;color:#65776a}@media(max-width:800px){#workspace{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:2;padding:8px;border-bottom:1px solid var(--border)}aside nav{display:flex;overflow-x:auto}nav button{white-space:nowrap}#identity{margin:4px 0}.columns{grid-template-columns:1fr}.login{margin:24px 12px}header{padding:12px}.panel{padding:15px}}
+/* Responsive layout 2.2.1: prevent intrinsic grid and flex widths from enlarging the viewport. */
+html,body{width:100%;min-width:0}
+main,#workspace,aside,.content,[data-page],.panel,.metric,.columns,.metrics,form,label,nav{min-width:0;max-width:100%}
+#workspace{width:100%}
+.content{width:100%;overflow-wrap:anywhere}
+.columns{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.line>div:first-child{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.line .actions{flex:0 1 auto;min-width:0;max-width:100%}
+button,input,select{min-width:0;max-width:100%}
+input[type=date],input[type=file]{min-inline-size:0;width:100%;max-inline-size:100%}
+button{white-space:normal;overflow-wrap:anywhere}
+.header-session{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.header-session #status{font-size:.85rem;overflow-wrap:anywhere}
+.header-session button{flex-shrink:0}
+.brand{min-width:0}
+.brand img{flex-shrink:0}
+.brand>div{min-width:0;overflow-wrap:anywhere}
+.mobile-section{display:none}
+dialog{max-inline-size:calc(100% - 24px);overflow:auto}
+@media(max-width:800px){
+ #workspace{grid-template-columns:minmax(0,1fr)}
+ aside{position:static;width:100%;padding:10px 14px}
+ aside nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+ aside nav button{display:none;text-align:center;white-space:normal;padding:10px 6px;min-height:44px}
+ aside nav button:is([data-view="p0"],[data-view="p1"],[data-view="p2"]){display:block}
+ .mobile-section{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:8px 0}
+ .mobile-section select{font-size:1rem}
+ .columns{grid-template-columns:minmax(0,1fr)}
+ .content{padding:14px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .metric{padding:12px;margin-bottom:4px;font-size:.85rem}
+ .metric strong{font-size:clamp(1.05rem,4.5vw,1.5rem)}
+ .line .actions{justify-content:flex-start;gap:6px}
+ .line .actions button{min-height:44px}
+ .title-row{align-items:center}
+ .title-row h1{margin-bottom:0}
+ .title-row{margin-bottom:16px}
+ header{flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}
+ .brand{flex:1 1 170px}
+ .brand strong{font-size:1.08rem}
+ .brand small{font-size:.76rem}
+ .header-session{flex:1 1 auto;justify-content:space-between}
+ #identity{font-size:.8rem}
+ #sell{width:100%;min-height:48px}
+ #report-summary .metric strong{overflow-wrap:anywhere}
+}
+@media(max-width:340px){.metrics{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:minmax(0,1fr)}}
