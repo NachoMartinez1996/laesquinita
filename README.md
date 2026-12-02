@@ -14,3 +14,6 @@ GitHub Pages no publica reglas de Firebase.
 
 ## Pruebas
 Ejecutar `node tests/domain.test.mjs` (Node moderno, sin dependencias). Estas pruebas no sustituyen las pruebas de navegador ni de Firebase Emulator. La versión 2.0.1 protege el carrito mientras se registra la compra y permite cambiar de cuenta.
+
+## 2.1.0
+Proveedores, compras de un producto por registro, costo promedio ponderado, lotes y vencimientos, descuento FEFO, precios masivos, estadísticas filtradas y restauración JSON del mismo entorno. Restauración no permite turnos abiertos y requiere confirmación escrita. Los lotes sin fecha no bloquean venta; vence al finalizar la fecha registrada. Compras de proveedores no descuentan efectivo de caja. El usuario indicó que el inventario experimental anterior puede quedar sin migrar: comenzar vacío. No borrar nodos históricos desde el cliente.
