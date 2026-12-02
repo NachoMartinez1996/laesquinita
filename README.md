@@ -1,0 +1,13 @@
+# La Esquinita 2.0.0 — piloto comercial
+PWA para inventario, ventas y caja. Nombre editable; datos organizados por negocio, piloto fijo STORE_ID=laesquinita. No es aún un servicio multiempresa público.
+## Preparación
+1. Exportar copia completa JSON de Realtime Database desde Firebase Console. Conservar nodos antiguos productos, categorias, turnos, historialTurnos. No se realizó migración automática.
+2. Habilitar Google en Authentication, autorizar nachomartinez1996.github.io; opcionalmente correo/contraseña con correo verificado.
+3. Publicar database.rules.json en Realtime Database > Rules, NO Firestore. Bloquea acceso a datos antiguos desde clientes; consola conserva acceso. Sin vencimiento.
+4. Cada operador inicia sesión y ve su UID si no tiene permiso. En consola crear negocios/laesquinita/miembros/<UID>/activo con valor booleano true. Repetir para ambos operadores. Solo cuentas verificadas. No hay autorregistro de miembros.
+5. Migrar copia de productos, categorias, historialTurnos a negocios/laesquinita/operacion junto con config {name:"La Esquinita",currency:"ARS"}. Conservar IDs. Conciliar turno antiguo activo antes de archivar; revisar duplicados y datos incompletos. No sobrescribir si ya hay datos nuevos. Para iniciar vacío, la primera operación crea estructura y categorías.
+6. Probar ventas, caja, turnos y permisos con datos de prueba antes del uso comercial.
+## Límites
+La demo usa IndexedDB, separada de Firebase; empieza vacía, funciona offline tras precache. Modo comercial requiere internet para confirmar operaciones. No hay cola offline real todavía. Cámara usa BarcodeDetector nativo si disponible; alternativa manual y lector tipo teclado en campo de búsqueda. No hay comprobantes fiscales ni cobros automáticos.
+Los miembros autorizados comparten permisos de gestión sobre operacion; reglas no impiden toda manipulación deliberada por un miembro. Las transacciones protegen consistencia del flujo normal. Falta granularidad de roles, validación completa backend y pruebas de reglas en Emulator antes de sumar negocios. El historial crece dentro del nodo transaccional, revisar escalabilidad posteriormente.
+GitHub Pages no publica reglas de Firebase.

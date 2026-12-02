@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "negocios": {
+      "$negocio": {
+        "miembros": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": false
+          }
+        },
+        "operacion": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true",
+          ".write": "auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true && newData.exists()",
+          ".validate": "newData.hasChild('config')",
+          "productos": {
+            "$producto": {
+              ".validate": "newData.hasChildren(['codigo','nombre','cantidad','precioCosto','precioTotal','categoriaId']) && newData.child('cantidad').isNumber() && newData.child('cantidad').val() >= 0 && newData.child('cantidad').val() % 1 === 0 && newData.child('precioCosto').isNumber() && newData.child('precioCosto').val() >= 0 && newData.child('precioTotal').isNumber() && newData.child('precioTotal').val() >= 0"
+            }
+          }
+        }
+      }
+    }
+  }
+}
