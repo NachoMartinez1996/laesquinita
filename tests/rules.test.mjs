@@ -34,6 +34,11 @@ try{
  await assertFails(set(ref(B,path+"/historialTurnos/"+close.id+"/totalCentavos"),0));
  const rename=planCommit(await read(A),op("rename",{name:"Otro"}),serverTimestamp());await assertFails(update(ref(A,path),rename.patch));
  await commit(B,op("rename",{uid:"b",email:"b@example.com",actor:"B",name:"La Esquinita"}));
+ const source=[{nombre:"Nuevo producto",cantidad:3,categoria:"Nueva categoría"}];
+ const unauthorized=planCommit(await read(A),op("inventoryImport",{source}),serverTimestamp());await assertFails(update(ref(A,path),unauthorized.patch));
+ await commit(B,op("inventoryImport",{uid:"b",email:"b@example.com",actor:"B",source}));
+ assert.equal(Object.values((await read(B)).productos).find(p=>p.nombre==="Nuevo producto").cantidad,3);
+ await assertFails(set(ref(B,path+"/ventas/"+sale.id),null));
  await commit(B,op("open",{uid:"b",email:"b@example.com",actor:"B",cash:0}));
  assert.equal((await read(A)).turnos.activo.uid,"b");
  console.log("Reglas: altas válidas, historial protegido, permisos, revisión, aislamiento y relevo OK");

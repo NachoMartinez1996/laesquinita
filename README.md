@@ -32,3 +32,6 @@ Validación del signo en consumos, mermas y reposiciones, arqueo detallado, prue
 
 ## 2.3.2
 Presentación legible de la bitácora: nombres, cambios de campos, importes, cantidades y fechas argentinas; datos técnicos plegados opcionales, búsqueda y filtros. Sin cambios de reglas, modelo ni registros existentes.
+
+## 2.4.0 — Importación de inventario
+Inventario > Importar inventario: archivo JSON o texto pegado, plantilla, vista previa, hasta 200 productos/1 MB por lote. Formato lista o {formato:"laesquinita-inventario-v1",productos:[...]}; nombre y cantidad numérica obligatorios, código opcional como texto (se genera INT si falta), categoría opcional (Otros por defecto; crea categorías nuevas), costo, recargo o precio de venta, stock mínimo opcionales. Sin precios completos no se puede vender; completar desde Editar. No sustituye un respaldo ni modifica productos existentes; los duplicados invalidan el lote completo. Importación atómica con bitácora, administrador y turno cerrado; en producción publicar las reglas 2.4.0 (compatibles con operaciones anteriores). No importar datos reales desde GitHub; el archivo se carga en la PWA. La generación interna no es un código de barras comercial.
