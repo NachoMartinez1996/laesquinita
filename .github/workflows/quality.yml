@@ -18,9 +18,27 @@ jobs:
         run: |
           node tests/domain.test.mjs
           node tests/extended.test.mjs
+          node --experimental-default-type=module tests/audit.test.mjs
       - name: Install browser
         run: |
           npm install --no-save --no-package-lock playwright@1.52.0
           npx playwright install --with-deps chromium
       - name: Browser smoke tests
         run: node tests/browser.test.mjs
+
+  security-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install emulator test tools
+        run: npm install --no-save --no-package-lock firebase@11.10.0 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.0
+      - name: Realtime Database rules tests
+        run: npx firebase emulators:exec --config firebase.emulator.json --project demo-laesquinita --only database "node --experimental-default-type=module tests/rules.test.mjs"

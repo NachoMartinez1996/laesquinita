@@ -12,7 +12,7 @@ try{
   // No real business data or accounts. Block all remote requests.
   await context.route("**/*",route=>route.request().url().startsWith(base)?route.continue():route.abort());
   const p=await context.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));p.on("dialog",d=>d.accept());
-  const assertFits=async()=>{const dims=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(dims.scroll<=dims.width+1,"Horizontal overflow: "+JSON.stringify(dims));};
+  const assertFits=async()=>{const dims=await p.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));if(dims.scroll>dims.width+1){const overflow=await p.evaluate(()=>Array.from(document.querySelectorAll("body *")).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1;}).slice(0,15).map(e=>({tag:e.tagName,id:e.id,cls:e.className,right:e.getBoundingClientRect().right})));throw Error("Horizontal overflow "+JSON.stringify({dims,overflow}));}};
   const go=async id=>{if(viewport.width<=800){await p.locator("#mobile-view").selectOption(id);}else await p.locator('[data-view="'+id+'"]').click();await assertFits();};
   await p.goto(base);await assertFits();await p.locator("#demo").click();await p.locator("#workspace").waitFor({state:"visible"});await assertFits();
   for(const id of ["p0","p1","p2","p3","p4","p5","p6","p7","p8","p9"])await go(id);
@@ -22,7 +22,7 @@ try{
   await go("p1");await p.locator("#search").fill("000123");await p.locator("#scan-form button").first().click();await p.locator("#cart [data-action=add]").click();await p.locator("#received").fill("300");await p.locator("#sell").click();await p.waitForFunction(()=>document.getElementById("cart").textContent.includes("Carrito vacío"));
   await go("p2");assert.match(await p.locator("#inventory").innerText(),/Stock 3/);
   await go("p4");await p.locator("#close [name=counted]").fill("700");await p.locator("#close button").click();await p.locator("#open").waitFor({state:"visible"});
-  await go("p5");assert.match(await p.locator("#sales").innerText(),/Producto prueba/);assert.match(await p.locator("#shifts").innerText(),/Diferencia/);
+  await go("p5");assert.match(await p.locator("#sales").innerText(),/Producto prueba/);assert.match(await p.locator("#shifts").innerText(),/Diferencia/);assert.match(await p.locator("#moves").innerText(),/Venta/);assert.match(await p.locator("#audit-list").innerText(),/Venta/);
   await go("p9");assert.match(await p.locator("#report-products").innerText(),/2 unidades/);
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await p.reload();await p.locator("#demo").click();await p.locator("#workspace").waitFor({state:"visible"});await go("p2");assert.match(await p.locator("#inventory").innerText(),/Stock 3/);
