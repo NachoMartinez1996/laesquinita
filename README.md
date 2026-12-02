@@ -1,4 +1,4 @@
-# La Esquinita 2.0.0 — piloto comercial
+# La Esquinita 2.0.1 — piloto comercial
 PWA para inventario, ventas y caja. Nombre editable; datos organizados por negocio, piloto fijo STORE_ID=laesquinita. No es aún un servicio multiempresa público.
 ## Preparación
 1. Exportar copia completa JSON de Realtime Database desde Firebase Console. Conservar nodos antiguos productos, categorias, turnos, historialTurnos. No se realizó migración automática.
@@ -11,3 +11,6 @@ PWA para inventario, ventas y caja. Nombre editable; datos organizados por negoc
 La demo usa IndexedDB, separada de Firebase; empieza vacía, funciona offline tras precache. Modo comercial requiere internet para confirmar operaciones. No hay cola offline real todavía. Cámara usa BarcodeDetector nativo si disponible; alternativa manual y lector tipo teclado en campo de búsqueda. No hay comprobantes fiscales ni cobros automáticos.
 Los miembros autorizados comparten permisos de gestión sobre operacion; reglas no impiden toda manipulación deliberada por un miembro. Las transacciones protegen consistencia del flujo normal. Falta granularidad de roles, validación completa backend y pruebas de reglas en Emulator antes de sumar negocios. El historial crece dentro del nodo transaccional, revisar escalabilidad posteriormente.
 GitHub Pages no publica reglas de Firebase.
+
+## Pruebas
+Ejecutar `node tests/domain.test.mjs` (Node moderno, sin dependencias). Estas pruebas no sustituyen las pruebas de navegador ni de Firebase Emulator. La versión 2.0.1 protege el carrito mientras se registra la compra y permite cambiar de cuenta.
