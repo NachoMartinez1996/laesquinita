@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {paginate,paymentBreakdown,historyFilter} from "../lists.js";
+import {fresh,apply} from "../domain.js";
+const data=Array.from({length:122},(_,i)=>i);
+assert.equal(paginate(data,1,5).items.length,5);assert.equal(paginate(data,99,5).page,25);assert.deepEqual(paginate(data,25,5).items,[120,121]);assert.equal(paginate([],9,5).page,1);
+assert.deepEqual(paymentBreakdown({ventas:{a:{medio:"efectivo",totalCentavos:100},b:{medio:"tarjeta",totalCentavos:200},c:{medio:"transferencia",totalCentavos:300},d:{medio:"otro",totalCentavos:400}}}),{efectivo:100,transferencia:300,tarjeta:200,otro:400});
+assert.equal(historyFilter([{medio:"tarjeta",timestamp:"2026-12-03T01:00:00Z",nombre:"Limón"},{medio:"efectivo",timestamp:"2026-12-03T01:00:00Z"}],{method:"tarjeta",from:"2026-12-02",to:"2026-12-02",query:"limon"},p=>[p.nombre]).length,1);
+const op=(id,type,x={})=>({id,type,uid:"a",at:"2026-12-02T12:00:00Z",...x});
+let d=apply(fresh(),op("archive","categoryArchive",{categoryId:"cat0",archived:true}));assert.equal(d.categorias.cat0.archivado,true);
+assert.throws(()=>apply(d,op("p","product",{product:{codigo:"1",nombre:"Agua",categoriaId:"cat0",cantidad:1,precioCosto:100,porcentajeGanancia:10}})));
+d=apply(d,op("restore","categoryArchive",{categoryId:"cat0",archived:false}));assert.equal(d.categorias.cat0.archivado,false);
+d=apply(d,op("p","product",{product:{codigo:"1",nombre:"Agua",categoriaId:"cat0",cantidad:1,precioCosto:100,porcentajeGanancia:10}}));assert.throws(()=>apply(d,op("archive2","categoryArchive",{categoryId:"cat0",archived:true})));
+console.log("Paginación, medios de pago, filtros y categorías OK");

@@ -43,6 +43,11 @@ try{
  await assertFails(update(ref(A,path),planCommit(await read(A),op("inventoryRestock",{source:restockSource}),serverTimestamp()).patch));
  await commit(B,op("inventoryRestock",{uid:"b",email:"b@example.com",actor:"B",source:restockSource}));
  assert.equal(Object.values((await read(B)).productos).find(p=>p.nombre==="Nuevo producto").cantidad,10);
+ const archiveCat=op("categoryArchive",{categoryId:"cat1",archived:true});
+ await assertFails(update(ref(A,path),planCommit(await read(A),archiveCat,serverTimestamp()).patch));
+ await commit(B,op("categoryArchive",{uid:"b",email:"b@example.com",actor:"B",categoryId:"cat1",archived:true}));
+ assert.equal((await read(B)).categorias.cat1.archivado,true);
+ await commit(B,op("categoryArchive",{uid:"b",email:"b@example.com",actor:"B",categoryId:"cat1",archived:false}));
  await commit(B,op("open",{uid:"b",email:"b@example.com",actor:"B",cash:0}));
  assert.equal((await read(A)).turnos.activo.uid,"b");
  console.log("Reglas: altas válidas, historial protegido, permisos, revisión, aislamiento y relevo OK");

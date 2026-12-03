@@ -44,3 +44,6 @@ Inventario con orden ascendente/descendente por nombre, precio, costo, cantidad,
 
 ## 2.4.3
 Aviso de ventas separado del resto de mensajes: refleja la cola real, distingue conexión y error, muestra confirmación breve tras vaciar la cola y desaparece automáticamente a los 2,5 segundos. No cambia sincronización, reglas ni registros.
+
+## 2.5.0
+Caja: desglose de ventas por medio de pago, efectivo inicial y esperado. Historial plegable, filtros de fechas, usuario/producto y pago; auditoría completa paginada. Inventario, búsqueda de ventas, carrito, reposición, categorías, proveedores, compras, lotes y estadísticas paginadas (5 móvil, 10 escritorio), con altura acotada. Categorías: eliminación lógica/restauración por administradores, solo vacías (incluye productos archivados), no borra historial. Publicar reglas Realtime Database actualizadas. Los importes no efectivos no son conciliación bancaria.
