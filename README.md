@@ -38,3 +38,6 @@ Inventario > Importar inventario: archivo JSON o texto pegado, plantilla, vista 
 
 ## 2.4.1
 Importación recurrente: alta de nuevos productos o reposición de existentes (JSON formato laesquinita-reposicion-v1 con código o nombre exacto y cantidad positiva a sumar). No se cambian precios ni costos, no se contabilizan compras a proveedor ni egresos de caja. Vista previa de stock anterior y posterior, rechazo de duplicados, registro de movimiento por producto y bitácora. Administrador, turno cerrado y nuevas reglas publicadas; demo independiente. Usar archivos separados para altas y reposiciones.
+
+## 2.4.2
+Inventario con orden ascendente/descendente por nombre, precio, costo, cantidad, recargo, mínimo, categoría, código o fecha; precios pendientes al final de las ordenaciones relevantes. Búsqueda sin distinguir tildes ni mayúsculas. Venta sin catálogo inicial: coincidencias al escribir, selección explícita, código exacto mediante Enter o cámara. No cambia reglas ni datos.

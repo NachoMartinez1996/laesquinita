@@ -70,3 +70,5 @@ label{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:
 @media(max-width:480px){.audit-field{grid-template-columns:minmax(0,1fr);gap:3px}.audit-body{padding-inline:0}}
 
 .import-dialog{width:min(720px,calc(100% - 24px))}.import-dialog textarea{font:inherit;width:100%;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;resize:vertical}.import-preview{max-height:260px;overflow:auto;border-block:1px solid var(--border);margin:8px 0}.import-dialog .actions{margin:12px 0}.import-dialog li{overflow-wrap:anywhere}
+
+.inventory-order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:12px}.inventory-order label{margin:0}.inventory-order button{min-height:44px}#pos-count:empty{display:none}#pos-list .line{align-items:center}@media(max-width:480px){.inventory-order{grid-template-columns:minmax(0,1fr)}.inventory-order button{justify-self:start}}

@@ -1,4 +1,4 @@
-const CACHE="la-esquinita-v2.4.1",SHELL=["./","./index.html","./app.js","./domain.js","./audit.js","./audit-view.js","./outbox.js","./firebase-config.js","./styles.css","./manifest.json","./favicon.ico","./android-icon-192x192.png","./apple-icon-180x180.png"];
+const CACHE="la-esquinita-v2.4.2",SHELL=["./","./index.html","./app.js","./domain.js","./audit.js","./audit-view.js","./catalog.js","./outbox.js","./firebase-config.js","./styles.css","./manifest.json","./favicon.ico","./android-icon-192x192.png","./apple-icon-180x180.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(path=>new Request(path,{cache:"reload"}))))));
 self.addEventListener("message",e=>{if(e.data?.type==="SKIP_WAITING")self.skipWaiting();});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("la-esquinita-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
