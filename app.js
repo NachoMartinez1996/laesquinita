@@ -186,7 +186,7 @@ function paged(id,items,make,emptyText,key=""){
  const size=matchMedia("(max-width:800px)").matches?5:10,old=pageState.get(id),p=paginate(items,old?.key===key?old.page:1,size);
  const opened=new Set([...host.querySelectorAll(".audit-entry[open]")].map(x=>x.dataset.auditId));
  pageState.set(id,{page:p.page,key,items,make,emptyText});
- host.classList.add("paged-list");host.innerHTML=p.items.map(make).join("")||empty(emptyText);
+ host.classList.add("paged-list");host.setAttribute("tabindex","0");host.innerHTML=p.items.map(make).join("")||empty(emptyText);
  for(const e of host.querySelectorAll(".audit-entry"))if(opened.has(e.dataset.auditId))e.open=true;
  let bar=$("pager-"+id);if(!bar){bar=document.createElement("div");bar.id="pager-"+id;bar.className="pager";host.after(bar);}
  bar.hidden=p.pages<=1;bar.innerHTML='<button type="button" data-pager="'+id+'" data-step="-1" '+(p.page===1?"disabled":"")+'>← Anterior</button><span aria-live="polite">'+p.start+'–'+p.end+' de '+p.total+'<small>Página '+p.page+' / '+p.pages+'</small></span><button type="button" data-pager="'+id+'" data-step="1" '+(p.page===p.pages?"disabled":"")+'>Siguiente →</button>';

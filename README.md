@@ -47,3 +47,6 @@ Aviso de ventas separado del resto de mensajes: refleja la cola real, distingue 
 
 ## 2.5.0
 Caja: desglose de ventas por medio de pago, efectivo inicial y esperado. Historial plegable, filtros de fechas, usuario/producto y pago; auditoría completa paginada. Inventario, búsqueda de ventas, carrito, reposición, categorías, proveedores, compras, lotes y estadísticas paginadas (5 móvil, 10 escritorio), con altura acotada. Categorías: eliminación lógica/restauración por administradores, solo vacías (incluye productos archivados), no borra historial. Publicar reglas Realtime Database actualizadas. Los importes no efectivos no son conciliación bancaria.
+
+## 2.5.1
+Filtros de inventario plegables, ancho explícito de acceso y encabezado móvil. Pruebas con 120 artículos de demo, paginación, filtros, archivo de categorías y medición de ancho real en tres resoluciones. No cambia reglas respecto de 2.5.0.

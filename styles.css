@@ -92,3 +92,21 @@ label{grid-template-columns:minmax(0,1fr)}.mobile-section{grid-template-columns:
 #inventory-import-result>ul{max-height:180px;overflow:auto}
 @media(max-width:800px){.paged-list{max-height:min(50vh,400px)}.pager button{font-size:.8rem}.panel{margin-bottom:10px}.history-group>summary,.collapsible-panel>summary{font-size:1rem}.filter-grid{gap:6px}.line{padding:9px 0}.content{padding:12px}}
 @media(max-width:360px){.filter-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Fit the login and workspace to the actual layout viewport, not intrinsic widths. */
+#login{width:min(480px,calc(100% - 24px));margin-inline:auto;min-width:0;overflow-wrap:anywhere}
+#login button,#login form,#login label,#login input{min-width:0;max-width:100%}
+#login-message{overflow-wrap:anywhere}
+header,.brand,.header-session{min-width:0;max-width:100%}
+main{width:100%;min-width:0}
+@media(max-width:800px){
+ header{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:8px}
+ .brand{width:100%}.header-session{width:100%;min-width:0;justify-content:space-between}
+ aside,.content,#workspace,[data-page]{width:100%;min-width:0}
+ .title-row>.actions{justify-content:flex-start}
+ .compact-inventory-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ #login{padding:16px;margin:20px auto}
+}
+@media(max-width:340px){.pager{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+
+.filter-options{margin-bottom:12px}.filter-options>summary{cursor:pointer;font-weight:650;color:#21695b;padding:8px 0}.filter-options[open]>summary{margin-bottom:8px}.filter-options .inventory-order{margin-bottom:0}.paged-list:focus-visible{outline:2px solid #b88a30;outline-offset:2px}
