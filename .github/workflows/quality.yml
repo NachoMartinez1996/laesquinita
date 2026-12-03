@@ -22,6 +22,7 @@ jobs:
           node --experimental-default-type=module tests/audit-view.test.mjs
           node --experimental-default-type=module tests/import.test.mjs
           node --experimental-default-type=module tests/catalog.test.mjs
+          node --experimental-default-type=module tests/sync-notice.test.mjs
       - name: Install browser
         run: |
           npm install --no-save --no-package-lock playwright@1.52.0

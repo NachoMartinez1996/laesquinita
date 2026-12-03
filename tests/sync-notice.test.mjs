@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {nextSyncNotice} from "../sync-notice.js";
+const base={mode:"live",ready:true,count:0,connected:true,syncing:false,error:""};
+const state=(previous,changes={})=>nextSyncNotice(previous,{...base,...changes});
+assert.equal(state("idle").kind,"idle");
+assert.equal(state("idle",{count:1}).kind,"pending");
+assert.match(state("idle",{count:1}).text,/Sincronizando/);
+assert.match(state("pending",{count:2,connected:false}).text,/2 venta/);
+assert.equal(state("pending",{syncing:true}).kind,"pending");
+assert.equal(state("pending").kind,"confirmed");
+assert.equal(state("confirmed").kind,"confirmed");
+assert.equal(state("idle").kind,"idle");
+assert.equal(state("pending",{count:1,error:"Permiso denegado"}).kind,"error");
+assert.equal(state("error",{count:1,error:"Permiso denegado"}).kind,"error");
+assert.equal(state("error",{count:1}).kind,"pending");
+assert.equal(state("pending",{mode:null,count:1}).kind,"idle");
+assert.equal(state("pending",{ready:false}).kind,"idle");
+console.log("Aviso de sincronización: OK");

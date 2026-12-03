@@ -41,3 +41,6 @@ Importación recurrente: alta de nuevos productos o reposición de existentes (J
 
 ## 2.4.2
 Inventario con orden ascendente/descendente por nombre, precio, costo, cantidad, recargo, mínimo, categoría, código o fecha; precios pendientes al final de las ordenaciones relevantes. Búsqueda sin distinguir tildes ni mayúsculas. Venta sin catálogo inicial: coincidencias al escribir, selección explícita, código exacto mediante Enter o cámara. No cambia reglas ni datos.
+
+## 2.4.3
+Aviso de ventas separado del resto de mensajes: refleja la cola real, distingue conexión y error, muestra confirmación breve tras vaciar la cola y desaparece automáticamente a los 2,5 segundos. No cambia sincronización, reglas ni registros.
