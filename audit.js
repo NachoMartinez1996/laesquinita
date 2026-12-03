@@ -1,7 +1,7 @@
 
 import {apply} from "./domain.js";
-const collections=["productos","categorias","proveedores","lotes","ventas","historialTurnos","movimientos","compras"];
-const immutable=new Set(["ventas","historialTurnos","movimientos","compras"]);
+const collections=["productos","categorias","proveedores","lotes","ventas","historialTurnos","movimientos","compras","jornadas"];
+const immutable=new Set(["ventas","historialTurnos","movimientos","compras","jornadas"]);
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o||{},k);
 const normalized=x=>x===undefined?null:x;
 const canon=x=>x===undefined||x===null?null:Array.isArray(x)?x.map(canon):typeof x==="object"?Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>[k,canon(x[k])])):x;
@@ -30,7 +30,7 @@ export function planCommit(raw,op,confirmedAt=Date.now()){
  }
  const revision=Number(base.control?.revision||0)+1;
  if(!Number.isSafeInteger(revision)||revision<1)throw Error("Revisión inválida.");
- const entry={uid:op.uid,actor:op.actor||op.uid,email:op.email||"",tipo:op.type,fechaLocal:op.at,confirmadoEn:confirmedAt,revision,cambios:changes,detalle:String(op.reason||"").slice(0,200)};
+ const entry={uid:op.uid,actor:op.type==="open"||op.type==="dayClose"?String(op.name||op.actor||op.uid):base.turnos?.activo?.uid===op.uid?base.turnos.activo.operador:op.actor||op.uid,email:op.email||"",tipo:op.type,fechaLocal:op.at,confirmadoEn:confirmedAt,revision,...(base.turnos?.activo?.uid===op.uid?{turnoId:base.turnos.activo.id,...(base.turnos.activo.jornada?{jornada:base.turnos.activo.jornada}:{})}:op.type==="open"||op.type==="dayClose"?{jornada:op.jornada||op.day||""}:{}),cambios:changes,detalle:String(op.reason||"").slice(0,200)};
  const control={revision,id:op.id,uid:op.uid};
  patch["operaciones/"+op.id]=true;patch["auditoria/"+op.id]=entry;patch.control=control;
  next.auditoria={...base.auditoria,[op.id]:entry};next.control=control;

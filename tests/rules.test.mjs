@@ -50,5 +50,10 @@ try{
  await commit(B,op("categoryArchive",{uid:"b",email:"b@example.com",actor:"B",categoryId:"cat1",archived:false}));
  await commit(B,op("open",{uid:"b",email:"b@example.com",actor:"B",cash:0}));
  assert.equal((await read(A)).turnos.activo.uid,"b");
+ const active=(await read(B)).turnos.activo;await commit(B,op("close",{uid:"b",email:"b@example.com",actor:"B",shiftId:active.id,counted:0}));
+ const day=active.jornada;await commit(B,op("dayClose",{uid:"b",email:"b@example.com",actor:"B",name:"B",jornada:day}));
+ assert.equal((await read(A)).jornadas[day].cantidadTurnos,2);
+ await assertFails(set(ref(A,path+"/jornadas/"+day),null));
+ await assertFails(set(ref(B,path+"/jornadas/"+day+"/totalCentavos"),1));
  console.log("Reglas: altas válidas, historial protegido, permisos, revisión, aislamiento y relevo OK");
 }finally{await env.cleanup();}

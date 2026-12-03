@@ -50,3 +50,6 @@ Caja: desglose de ventas por medio de pago, efectivo inicial y esperado. Histori
 
 ## 2.5.1
 Filtros de inventario plegables, ancho explícito de acceso y encabezado móvil. Pruebas con 120 artículos de demo, paginación, filtros, archivo de categorías y medición de ancho real en tres resoluciones. No cambia reglas respecto de 2.5.0.
+
+## 2.6.0 — Cajeros y jornadas comerciales
+Nombre declarado al abrir turno, sugerencias de cajeros de turnos previos, fecha comercial explícita que no cambia a medianoche. Cerrar turno no cierra jornada; se puede abrir otro con misma fecha. Finalizar día exige turno cerrado, conexión y cola sincronizada, identifica responsable, archiva informe combinado inmutable por fecha y evita reabrir esa fecha. Desglose por medio, ventas, ganancia, arqueos y variación de efectivo entre relevos, sin sumar fondos iniciales a ventas. Se conserva historial previo sin asignar retroactivamente jornadas. Si comparten cuenta, nombres son declaraciones, no identidad autenticada; se recomiendan cuentas individuales. Nuevas reglas RTDB requieren publicación y versión actualizada. El cálculo se realiza en cliente; las reglas protegen registros existentes, no certifican pagos ni identidad física.

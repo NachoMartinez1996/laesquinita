@@ -110,3 +110,5 @@ main{width:100%;min-width:0}
 @media(max-width:340px){.pager{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
 
 .filter-options{margin-bottom:12px}.filter-options>summary{cursor:pointer;font-weight:650;color:#21695b;padding:8px 0}.filter-options[open]>summary{margin-bottom:8px}.filter-options .inventory-order{margin-bottom:0}.paged-list:focus-visible{outline:2px solid #b88a30;outline-offset:2px}
+
+#day-close{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}#day-preview .line{padding:7px 0}#day-panel h3{font-size:1rem}input[readonly]{background:#f3f5f2}
