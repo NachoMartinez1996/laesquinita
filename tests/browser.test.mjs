@@ -35,6 +35,19 @@ try{
   await go("p3");await p.locator("#category-search").fill("Vinos");await p.locator("#categories [data-action=category-archive]").click();await p.locator("#pwa-dialog-accept").click();await p.locator("#categories [data-action=category-archive]").waitFor({state:"hidden"});await p.locator("#category-status").selectOption("archived");await p.locator("#categories [data-action=category-archive]").click();await p.locator("#pwa-dialog-accept").click();await p.locator("#categories [data-action=category-archive]").waitFor({state:"hidden"});await p.locator("#category-status").selectOption("active");
   await go("p2");await p.locator("#inventory-search").fill("Producto prueba");
   await assertFits("large catalog");
+  // Respaldo real del entorno ficticio: nunca acceder a datos comerciales.
+  await go("p6");
+  const download=p.waitForEvent("download");await p.locator("#export").click();
+  const file=await download,stream=await file.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(Buffer.from(chunk));const raw=Buffer.concat(chunks),backup=JSON.parse(raw.toString("utf8"));
+  assert.equal(backup.mode,"demo");assert.equal(backup.version,2);assert.equal(Object.keys(backup.data.productos).length,121);
+  const upload=async content=>p.locator("#import-file").setInputFiles({name:"respaldo.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(content))});
+  await upload({...backup,mode:"live"});await p.locator("#restore").click();
+  await p.getByText("Respaldo de otro entorno o comercio.",{exact:true}).waitFor();
+  await upload(backup);await p.locator("#restore").click();await p.locator("#pwa-dialog-cancel").click();
+  await upload(backup);await p.locator("#restore").click();await p.locator("#pwa-dialog-input").fill("RESTAURAR");await p.locator("#pwa-dialog-accept").click();
+  await p.getByText("Respaldo restaurado.",{exact:true}).waitFor();
+  await go("p2");await p.locator("#inventory-search").fill("Producto prueba");assert.match(await p.locator("#inventory").innerText(),/Stock 3/);
+
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);await p.reload();await p.locator("#demo").click();await p.locator("#workspace").waitFor({state:"visible"});await go("p2");await p.locator("#inventory-search").fill("Producto prueba");assert.match(await p.locator("#inventory").innerText(),/Stock 3/);
   assert.deepEqual(errors,[]);await context.close();console.log("Navegador OK:",viewport);
