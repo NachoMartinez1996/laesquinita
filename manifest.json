@@ -18,5 +18,6 @@
       "sizes": "180x180",
       "type": "image/png"
     }
-  ]
+  ],
+  "description": "Gestión comercial de ventas, inventario, caja, proveedores, compras, vencimientos y estadísticas."
 }
