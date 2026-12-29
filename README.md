@@ -1,3 +1,51 @@
+# Ágora 3.0.0
+
+[Probar el bazar](https://nachomartinez1996.github.io/laesquinita/?demo=bazar) · [Entrar a Ágora](https://nachomartinez1996.github.io/laesquinita/)
+
+Ágora permite trabajar con varios comercios desde una misma PWA. El nombre del repositorio, la URL, las bases locales y la ruta del piloto se mantienen para conservar las instalaciones y los datos de La Esquinita.
+
+## Recorrido de mostrador
+
+1. Abrí la demo del Bazar del Centro. Sofía tiene la caja abierta con $10.000 de fondo. Vendió un vaso en efectivo por $3.000 y un frasco por transferencia por $6.000. Las ventas suman $9.000 y hay $13.000 esperados en caja.
+2. En “Nueva venta”, elegí “Taza de cerámica” por $4.500. Cargá $5.000 en efectivo y registrá la venta. El vuelto es de $500, el stock baja de 15 a 14 y la caja espera $17.500.
+3. En “Caja y turnos”, anotá el efectivo contado y cerrá el turno. “Usar efectivo del cierre” propone ese fondo para el relevo. Poné otro nombre y abrí el nuevo turno sin finalizar la jornada.
+4. En “Mis comercios”, abrí la demo anterior o creá una tienda vacía con otro rubro. Abrí un turno, entrá en “Vender” y anotá una “Venta por importe” con una descripción opcional. Suma al total y al medio elegido, sin tocar existencias ni computar ganancia sobre un costo desconocido.
+5. Volvé al bazar para comprobar que el nuevo turno sigue allí. “Reiniciar el bazar” en Resumen restablece solo esa muestra, previa confirmación. Evitá usarla para datos reales.
+
+La muestra y los comercios creados desde ella se guardan por separado en IndexedDB, en este navegador. Cualquier persona con acceso a ese perfil puede abrir las demos. No son cuentas privadas. No se sincronizan ni se migran a Firebase. Para usarlas sin conexión, abrí primero la web con internet y verificá la preparación en Preferencias. Las copias JSON se validan por modo y comercio. La restauración local exige turno cerrado.
+
+## Puesta en servicio de la nube
+
+La presentación local no necesita Firebase. El alta y la gestión de equipos en producción requieren publicar las reglas de esta versión en Realtime Database. GitHub Pages despliega solo el sitio.
+
+1. Guardá una exportación privada de la base y de las reglas activas. Compará el proyecto e instancia con la configuración de la aplicación y revisá las diferencias antes de reemplazar reglas. Sincronizá las ventas pendientes y conservá el piloto.
+2. En Authentication habilitá Google y autorizá el dominio de Pages. El correo y la contraseña sirven para cuentas existentes con correo verificado si habilitaste ese proveedor. Nunca incluyas credenciales de administración en el proyecto web.
+3. Verificá las pruebas de la rama. En Realtime Database → Reglas publicá el contenido de [database.rules.json](database.rules.json). Estas reglas permiten a **cualquier cuenta verificada del proyecto** crear comercios nuevos. Revisá que esa política sea apropiada y monitoreá la cuota antes de abrir el registro al público.
+4. Ingresá desde la portada, creá un comercio de prueba y verificá con dos cuentas propias. La otra persona ingresa a “Mis comercios” → “Sumarme a un equipo” y copia su ID. El titular revisa el identificador, lo agrega en “Ajustes” → “Equipo del comercio” y elige un permiso. La otra persona actualiza la lista. No se envían invitaciones automáticas.
+5. Comprobá una venta, el cierre del primer cajero y la apertura con la segunda cuenta. Cerrá el turno antes de retirar un acceso. Comprobá que al retirarlo se interrumpan los permisos. No uses ventas reales para las pruebas.
+
+| Acceso | Alcance |
+| --- | --- |
+| Operador | Ve los datos comerciales, incluidos costos e historial. Gestiona ventas de su turno, caja, productos, movimientos y compras. |
+| Administrador | Además puede importar, archivar, renombrar y actualizar precios en bloque. |
+| Titular | Administra el comercio y su equipo. El alta lo registra como administrador y titular permanente. |
+
+El titular y cada empleado deben usar cuentas separadas. El nombre de caja es una declaración del operador. Los permisos se comprueban por UID. El titular no puede retirarse a sí mismo. Los miembros del piloto mantienen su acceso anterior y se administran en la consola.
+
+## Datos y límites
+
+- El índice privado `misNegocios/{uid}/{id}` solo sirve para localizar los comercios de la cuenta. La autorización se verifica en `negocios/{id}/miembros/{uid}`. El titular se conserva en `negocios/{id}/titular`. El alta escribe titular, miembro, índice, perfil y categorías en una actualización atómica. No se permite la apropiación del piloto.
+- Ventas, caja y catálogo permanecen en `negocios/{id}/operacion`. Las ventas pendientes están separadas por comercio y UID. Los cambios de contexto reinician formularios y escuchas, comprueban pendientes y piden confirmación si queda un carrito. La cuenta autorizada recupera el último comercio al reabrir con conexión.
+- La demo es local. La venta comercial offline requiere una sesión ya autorizada, datos descargados y turno abierto. Las confirmaciones, altas de comercio, cambios de equipo, aperturas y cierres exigen conexión. Sincronizá en el equipo de origen antes del relevo. Si hay conflicto, conservá y exportá la cola pendiente. No operes en paralelo sin conexión.
+- Los medios de pago representan registros. Ágora no procesa cobros, no verifica acreditaciones ni emite facturas fiscales. Las reglas protegen el acceso y controles de historial, pero no certifican los importes físicos. La operación completa se escucha por comercio. Evaluá el volumen y la verificación de cálculos del lado del servidor antes de un uso masivo.
+
+## Pruebas reproducibles
+
+Usá Node 22 o superior. Los flujos de GitHub Actions instalan herramientas de prueba y ejecutan el control estático, las pruebas de dominio, Chromium y el emulador de Realtime Database con el proyecto ficticio `demo-laesquinita`. Los escenarios de navegador usan datos sintéticos y bloquean solicitudes externas. Ver [el flujo de calidad](.github/workflows/quality.yml) y [la hoja de ruta](PLAN-CIERRE.md).
+
+<details>
+<summary>Historial del piloto 2.x e instrucciones antiguas, solo como referencia</summary>
+
 # La Esquinita 2.0.1 — piloto comercial
 PWA para inventario, ventas y caja. Nombre editable; datos organizados por negocio, piloto fijo STORE_ID=laesquinita. No es aún un servicio multiempresa público.
 ## Preparación
@@ -53,3 +101,5 @@ Filtros de inventario plegables, ancho explícito de acceso y encabezado móvil.
 
 ## 2.6.0 — Cajeros y jornadas comerciales
 Nombre declarado al abrir turno, sugerencias de cajeros de turnos previos, fecha comercial explícita que no cambia a medianoche. Cerrar turno no cierra jornada; se puede abrir otro con misma fecha. Finalizar día exige turno cerrado, conexión y cola sincronizada, identifica responsable, archiva informe combinado inmutable por fecha y evita reabrir esa fecha. Desglose por medio, ventas, ganancia, arqueos y variación de efectivo entre relevos, sin sumar fondos iniciales a ventas. Se conserva historial previo sin asignar retroactivamente jornadas. Si comparten cuenta, nombres son declaraciones, no identidad autenticada; se recomiendan cuentas individuales. Nuevas reglas RTDB requieren publicación y versión actualizada. El cálculo se realiza en cliente; las reglas protegen registros existentes, no certifican pagos ni identidad física.
+
+</details>

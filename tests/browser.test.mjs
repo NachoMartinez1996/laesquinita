@@ -1,3 +1,4 @@
+import {checkAccounts} from "./accounts.mjs";
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
@@ -110,4 +111,5 @@ try{
   console.log("Ágora: venta, cambio de turno, tres comercios aislados y reinicio offline OK",viewport);
   assert.deepEqual(errors,[]);await context.close();console.log("Navegador OK:",viewport);
  }
+ await checkAccounts(browser,base);
 }finally{await browser?.close();server.kill();}
