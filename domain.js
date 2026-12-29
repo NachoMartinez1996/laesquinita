@@ -14,7 +14,47 @@ export function apply(raw,o){
  if(o.type==="open"){if(s)fail("Ya hay un turno abierto.");const jornada=String(o.jornada||o.day||localDay(at)),operador=String(o.name||uid).trim();if(!validDate(jornada)||jornada>localDay(at))fail("Fecha de jornada inválida.");if(!operador||operador.length>100)fail("Identificá al cajero.");if(d.jornadas[jornada])fail("La jornada ya está finalizada.");const openDays=pendingDays(d);if(openDays.length&&!openDays.includes(jornada))fail("Finalizá la jornada anterior antes de iniciar otra.");d.turnos.activo={id,uid,inicio:at,operador,jornada,saldoInicialCentavos:cents(o.cash),ventas:{}};}
  else if(o.type==="dayClose"){if(s)fail("Cerrá el turno activo antes de finalizar el día.");const date=String(o.jornada||"");if(!validDate(date)||d.jornadas[date])fail("Jornada inválida o ya finalizada.");const resumen=dailySummary(d,date),operador=String(o.name||"").trim();if(!resumen.cantidadTurnos)fail("No hay turnos cerrados para esta jornada.");if(!operador||operador.length>100)fail("Identificá quién finaliza la jornada.");d.jornadas[date]={...resumen,uid,operador,fin:at};}
  else if(o.type==="close"){if(d.historialTurnos[id])return d;if(!s||s.uid!==uid||s.id!==o.shiftId)fail("El turno no te pertenece o ya fue cerrado.");const t=totals(s),expected=Number(s.saldoInicialCentavos||0)+t.cash,counted=cents(o.counted);d.historialTurnos[id]={...s,fin:at,totalCentavos:t.total,gananciaCentavos:t.profit,efectivoEsperadoCentavos:expected,efectivoContadoCentavos:counted,diferenciaCentavos:counted-expected};delete d.turnos.activo;}
- else if(o.type==="sale"){if(d.ventas[id])return d;if(!s||s.uid!==uid||s.id!==o.shiftId)fail("Abrí tu propio turno.");if(!["efectivo","transferencia","tarjeta","otro"].includes(o.method))fail("Medio de pago inválido.");const q={};for(const l of o.lines||[]){if(!Object.hasOwn(d.productos,l.id))fail("Producto inexistente.");q[l.id]=(q[l.id]||0)+qty(l.qty,1);}const lines=[];let total=0,profit=0,units=0;for(const [key,n] of Object.entries(q)){const p=d.productos[key],v=price(p),c=cents(p.precioCosto||0);if(p.precioPendiente)fail("Completá el precio de "+p.nombre+" antes de vender.");if(p.archivado||available(d,key,o.day||at.slice(0,10))<n)fail("Stock vendible insuficiente: "+p.nombre);if(o.expected?.[key]!==v)fail("Cambió el precio: "+p.nombre+". Revisá el carrito.");lines.push({productoId:key,nombre:p.nombre,cantidad:n,precioUnitarioCentavos:v,costoUnitarioCentavos:c,subtotalCentavos:v*n});total+=v*n;profit+=(v-c)*n;units+=n;}if(!lines.length)fail("Carrito vacío.");const received=o.method==="efectivo"?cents(o.received):total;if(received<total)fail("El efectivo recibido no alcanza.");for(const l of lines){const p=d.productos[l.productoId],before=p.cantidad;consume(d,l.productoId,l.cantidad,o.day||at.slice(0,10));p.cantidad-=l.cantidad;d.movimientos[id+"-"+l.productoId]={productoId:l.productoId,nombre:p.nombre,cantidad:-l.cantidad,anterior:before,posterior:p.cantidad,motivo:"Venta",tipo:"venta",ventaId:id,uid,at};}const sale={id,uid,turnoId:s.id,timestamp:at,operador:s.operador||o.actor||uid,...(s.jornada?{jornada:s.jornada}:{}),day:o.day||at.slice(0,10),medio:o.method,lineas:lines,cantidad:units,totalCentavos:total,precioTotal:total/100,gananciaCentavos:profit,recibidoCentavos:received,vueltoCentavos:received-total};d.ventas[id]=sale;s.ventas??={};s.ventas[id]=sale;}
+ else if(o.type==="sale"){
+  if(d.ventas[id])return d;
+  if(!s||s.uid!==uid||s.id!==o.shiftId)fail("Abrí tu propio turno.");
+  if(!["efectivo","transferencia","tarjeta","otro"].includes(o.method))fail("Medio de pago inválido.");
+  const quantities=new Map();
+  for(const l of o.lines||[]){
+   if(!Object.hasOwn(d.productos,l.id))fail("Producto inexistente.");
+   quantities.set(l.id,qty((quantities.get(l.id)||0)+qty(l.qty,1),1));
+  }
+  const lines=[];
+  let total=0,profit=0,units=0,manual=0;
+  for(const [key,n] of quantities){
+   const p=d.productos[key],v=price(p),c=cents(p.precioCosto||0);
+   if(p.precioPendiente)fail("Completá el precio de "+p.nombre+" antes de vender.");
+   if(p.archivado||available(d,key,o.day||at.slice(0,10))<n)fail("Stock vendible insuficiente: "+p.nombre);
+   if(o.expected?.[key]!==v)fail("Cambió el precio: "+p.nombre+". Revisá el carrito.");
+   lines.push({productoId:key,nombre:p.nombre,cantidad:n,precioUnitarioCentavos:v,costoUnitarioCentavos:c,subtotalCentavos:v*n});
+   total+=v*n;profit+=(v-c)*n;units+=n;
+  }
+  // Un importe libre tiene valor de venta, pero no un costo ni un movimiento de existencias.
+  for(const extra of o.amounts||[]){
+   const amount=extra.cents,nombre=String(extra.label||"").trim()||"Venta por importe";
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1e12||nombre.length>100)fail("Revisá el importe o el detalle.");
+   lines.push({sinInventario:true,nombre,cantidad:1,precioUnitarioCentavos:amount,subtotalCentavos:amount});
+   total+=amount;manual+=amount;units++;
+  }
+  if(!lines.length)fail("Carrito vacío.");
+  if(!Number.isSafeInteger(total)||!Number.isSafeInteger(profit))fail("Total fuera de rango.");
+  const received=o.method==="efectivo"?cents(o.received):total;
+  if(received<total)fail("El efectivo recibido no alcanza.");
+  for(const l of lines){
+   if(l.sinInventario)continue;
+   const p=d.productos[l.productoId],before=p.cantidad;
+   consume(d,l.productoId,l.cantidad,o.day||at.slice(0,10));p.cantidad-=l.cantidad;
+   d.movimientos[id+"-"+l.productoId]={productoId:l.productoId,nombre:p.nombre,cantidad:-l.cantidad,anterior:before,posterior:p.cantidad,motivo:"Venta",tipo:"venta",ventaId:id,uid,at};
+  }
+  const sale={id,uid,turnoId:s.id,timestamp:at,operador:s.operador||o.actor||uid,...(s.jornada?{jornada:s.jornada}:{}),
+   day:o.day||at.slice(0,10),medio:o.method,lineas:lines,cantidad:units,totalCentavos:total,precioTotal:total/100,
+   gananciaCentavos:profit,...(manual?{sinInventarioCentavos:manual}:{}),recibidoCentavos:received,vueltoCentavos:received-total};
+  d.ventas[id]=sale;s.ventas??={};s.ventas[id]=sale;
+ }
  else if(o.type==="inventoryRestock"){if(s)fail("Cerrá el turno antes de reponer inventario.");const plan=restockPreview(d,o.source);if(plan.errors.length)fail(plan.errors.join("\n"));for(const item of plan.products){const p=d.productos[item.id],before=p.cantidad;p.cantidad=qty(before+item.cantidad);const key=id+"-"+item.id;d.movimientos[key]={productoId:item.id,nombre:p.nombre,cantidad:item.cantidad,anterior:before,posterior:p.cantidad,motivo:"Reposición masiva de inventario",tipo:"reposicion",uid,at};}}
  else if(o.type==="inventoryImport"){if(s)fail("Cerrá el turno antes de importar inventario.");const plan=inventoryPreview(d,o.source);if(plan.errors.length)fail(plan.errors.join("\n"));const catIds=new Map(list(d.categorias).map(c=>[foldInventory(c.nombre),c.id]));let k=0;for(const name of plan.categories){const key=id+"-cat-"+(++k);d.categorias[key]={nombre:name};catIds.set(foldInventory(name),key);}for(const [i,p] of plan.products.entries()){const key=id+"-p-"+(i+1),{categoria,categoryKey,...values}=p;d.productos[key]={...values,categoriaId:catIds.get(categoryKey),fechaIngreso:o.day||at.slice(0,10)};if(p.cantidad)d.movimientos[key]={productoId:key,nombre:p.nombre,cantidad:p.cantidad,anterior:0,posterior:p.cantidad,motivo:"Importación de inventario",tipo:"alta",uid,at};}}
  else if(o.type==="product"){const p=o.product,key=o.productId||id,prior=d.productos[key];if(o.productId&&!prior)fail("Producto inexistente.");const codigo=String(p.codigo||"").trim(),nombre=String(p.nombre||"").trim();if(!codigo||!nombre||(!d.categorias[p.categoriaId]||d.categorias[p.categoriaId].archivado))fail("Completá los datos.");if(list(d.productos).some(x=>x.codigo===codigo&&x.id!==key))fail("Código duplicado.");if(prior?.precioPendiente&&(!hasValue(p.precioCosto)||!hasValue(p.porcentajeGanancia)||cents(p.precioCosto)<=0))fail("Completá el costo y el recargo antes de habilitar la venta.");const c=cents(p.precioCosto),m=Number(p.porcentajeGanancia);if(!Number.isFinite(m)||m<0||m>10000)fail("Recargo inválido.");const n=prior?qty(prior.cantidad):qty(p.cantidad);d.productos[key]={...prior,codigo,nombre,categoriaId:p.categoriaId,cantidad:n,precioCosto:c/100,porcentajeGanancia:m,precioTotal:Math.round(c*(1+m/100))/100,stockMinimo:qty(p.stockMinimo||0),fechaIngreso:prior?.fechaIngreso||at.slice(0,10)};if(prior?.precioPendiente){delete d.productos[key].precioPendiente;delete d.productos[key].costoPendiente;delete d.productos[key].recargoPendiente;delete d.productos[key].precioSugerido;}if(!prior&&n)d.movimientos[id]={productoId:key,nombre,cantidad:n,anterior:0,posterior:n,motivo:"Alta inicial",tipo:"alta",uid,at};}
@@ -46,7 +86,7 @@ export function validateBackup(raw){
  for(const s of list(d.historialTurnos)){if(typeof s.inicio!=="string"||typeof s.fin!=="string")fail();totals(s);}
  return d;
 }
-export function report(d,from,to){const sales=list(d.ventas).filter(s=>{const day=s.day||String(s.timestamp||"").slice(0,10);return (!from||day>=from)&&(!to||day<=to);});const byProduct={},byMethod={};let total=0,profit=0;for(const s of sales){total+=Number(s.totalCentavos||0);profit+=Number(s.gananciaCentavos||0);byMethod[s.medio]=(byMethod[s.medio]||0)+Number(s.totalCentavos||0);for(const l of Object.values(s.lineas||{})){const k=l.productoId||l.nombre;const v=byProduct[k]??={nombre:l.nombre,qty:0,total:0};v.qty+=Number(l.cantidad||0);v.total+=Number(l.subtotalCentavos||0);}}return {count:sales.length,total,profit,products:Object.values(byProduct).sort((a,b)=>b.qty-a.qty),methods:byMethod};}
+export function report(d,from,to){const sales=list(d.ventas).filter(s=>{const day=s.day||String(s.timestamp||"").slice(0,10);return (!from||day>=from)&&(!to||day<=to);});const byProduct=Object.create(null),byMethod={};let total=0,profit=0,manual=0;for(const s of sales){total+=Number(s.totalCentavos||0);profit+=Number(s.gananciaCentavos||0);manual+=Number(s.sinInventarioCentavos||0);byMethod[s.medio]=(byMethod[s.medio]||0)+Number(s.totalCentavos||0);for(const l of Object.values(s.lineas||{})){if(l.sinInventario)continue;const k=l.productoId||l.nombre;const v=byProduct[k]??={nombre:l.nombre,qty:0,total:0};v.qty+=Number(l.cantidad||0);v.total+=Number(l.subtotalCentavos||0);}}return {count:sales.length,total,profit,manual,products:Object.values(byProduct).sort((a,b)=>b.qty-a.qty),methods:byMethod};}
 
 const foldInventory=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," ").toLowerCase();
 const hasValue=v=>v!==undefined&&v!==null&&v!=="";

@@ -186,3 +186,8 @@ dialog:not(.pwa-native-dialog){background:var(--card);color:var(--ink)}
  .welcome img{max-height:95px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#manual-entry{background:var(--mint);border-radius:12px;margin-bottom:16px}
+#manual-entry summary{padding:12px 14px}
+#manual-form{padding:6px 14px 16px}
+#manual-form p{font-size:.88rem}
+#cart-heading{scroll-margin:18px;outline:0}

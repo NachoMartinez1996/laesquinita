@@ -57,6 +57,8 @@ try{
  await assertSucceeds(change(B,forB("sale",{shiftId:turn.id,lines:[{id:product,qty:1}],expected:{[product]:10000},method:"efectivo",received:100})));
  assert.equal((await get(ref(A,operation+"/productos/"+product+"/cantidad"))).val(),1);
  assert.equal((await get(ref(B,"negocios/"+libreria+"/operacion/productos"))).exists(),false);
+ await assertSucceeds(change(B,forB("sale",{shiftId:turn.id,amounts:[{label:"Caja de regalo",cents:25000}],method:"tarjeta"})));
+ assert.equal((await get(ref(A,operation+"/productos/"+product+"/cantidad"))).val(),1);
  const revoke=memberPatch(bazar,"b",null,null);
  await assertFails(update(ref(A),revoke));
  await assertSucceeds(change(B,forB("close",{shiftId:turn.id,counted:200})));

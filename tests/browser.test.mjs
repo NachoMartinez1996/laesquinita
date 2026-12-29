@@ -22,7 +22,7 @@ try{
   for(const id of ["p0","p1","p2","p3","p4","p5","p6","p7","p8","p9"])await go(id);
   await go("p2");await p.locator("#new-product").click();
   const form=p.locator("#product-form");await form.locator('[name="codigo"]').fill("000123");await form.locator('[name="nombre"]').fill("Producto prueba");await form.locator('[name="cantidad"]').fill("5");await form.locator('[name="precioCosto"]').fill("100");await form.locator('[name="porcentajeGanancia"]').fill("0");await form.locator('button.primary').click();await p.locator("#product").waitFor({state:"hidden"});
-  await go("p4");await p.locator("#open [name=name]").fill("Cajero A");await p.locator("#open [name=cash]").fill("500");await p.locator("#open button").click();await p.locator("#close").waitFor({state:"visible"});
+  await go("p4");await p.locator("#open [name=name]").fill("Cajero A");await p.locator("#open [name=cash]").fill("500");await p.locator("#open button.primary").click();await p.locator("#close").waitFor({state:"visible"});
   await go("p1");assert.equal(await p.locator("#pos-list [data-action=pick]").count(),0);await p.locator("#search").fill("PRODUCTO");assert.equal(await p.locator("#pos-list [data-action=pick]").count(),1);await p.locator("#pos-list [data-action=pick]").click();assert.equal(await p.locator("#search").inputValue(),"");assert.equal(await p.locator("#pos-list [data-action=pick]").count(),0);await p.locator("#search").fill("000123");await p.locator("#scan-form button").first().click();await p.locator("#received").fill("300");await p.locator("#sell").click();await p.waitForFunction(()=>document.getElementById("cart").textContent.includes("Carrito vacío"));
   await go("p2");assert.match(await p.locator("#inventory").innerText(),/Stock 3/);await p.locator(".filter-options summary").click();await p.locator("#inventory-sort").selectOption("stock");await p.locator("#inventory-direction").click();assert.equal(await p.locator("#inventory-direction").getAttribute("data-direction"),"desc");await assertFits();
   await go("p4");assert.match(await p.locator("#shift").innerText(),/Transferencia/);assert.match(await p.locator("#shift").innerText(),/Tarjeta/);await p.locator("#close [name=counted]").fill("700");await p.locator("#close button").click();await p.locator("#pwa-dialog-accept").click();await p.locator("#open").waitFor({state:"visible"});
@@ -74,7 +74,7 @@ try{
   await p.locator("#close [name=counted]").fill("17500");await p.locator("#close button").click();
   await p.locator("#pwa-dialog-accept").click();await p.locator("#handover-cash").click();
   assert.equal(await p.locator("#open [name=cash]").inputValue(),"17500.00");
-  await p.locator("#open [name=name]").fill("Camila");await p.locator("#open button").click();
+  await p.locator("#open [name=name]").fill("Camila");await p.locator("#open button.primary").click();
   await p.locator("#close").waitFor({state:"visible"});
   await p.locator("#switch-store").click();await p.locator("#create-store").waitFor();
   await assertFits("directorio");
@@ -87,6 +87,14 @@ try{
   await go("p5");assert.equal(await p.locator("#sales-count").textContent(),"0");
   await go("p6");await upload(backup);await p.locator("#restore").click();
   await p.getByText("Respaldo de otro entorno o comercio.",{exact:true}).waitFor();
+  await go("p4");await p.locator("#open [name=name]").fill("Juli");await p.locator("#open button.primary").click();
+  await p.locator("#close").waitFor({state:"visible"});await go("p1");
+  await p.locator("#manual-form [name=amount]").fill("2500");await p.locator("#manual-form [name=label]").fill("Cuaderno");
+  await p.locator("#manual-form button").click();await p.locator("#method").selectOption("transferencia");
+  await p.locator("#sell").click();await p.locator("#sale-feedback").filter({hasText:/registrada/}).waitFor();
+  await go("p0");assert.match(await amount("#metrics"),/2500,00/);
+  assert.match(await p.locator("#recent-sales").innerText(),/Cuaderno/);
+  await go("p2");assert.match(await p.locator("#inventory-count").innerText(),/^0 de 0/);
   await p.locator("#switch-store").click();await p.locator('[data-store="bazar"]').click();
   await p.locator("#shift-state").filter({hasText:/Camila/}).waitFor();
   await go("p4");assert.match(await amount("#shift"),/17500,00/);
