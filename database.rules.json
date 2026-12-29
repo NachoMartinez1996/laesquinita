@@ -5,9 +5,23 @@
     "negocios": {
       "$negocio": {
         "miembros": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('titular').val() === auth.uid",
           "$uid": {
-            ".read": "auth != null && auth.uid === $uid",
-            ".write": false
+            ".read": "auth != null && auth.token.email_verified === true && auth.uid === $uid",
+            ".write": "auth != null && auth.token.email_verified === true && $negocio.matches(/^ag-[0-9a-f-]{36}$/) && $uid.matches(/^[a-zA-Z0-9_-]{1,128}$/) && (($negocio.matches(/^ag-[0-9a-f-]{36}$/) && !root.child('negocios').child($negocio).exists() && auth.uid === $uid && newData.parent().parent().child('titular').val() === auth.uid && newData.exists()) || (root.child('negocios').child($negocio).child('titular').val() === auth.uid && auth.uid !== $uid && (newData.exists() || root.child('negocios').child($negocio).child('operacion/turnos/activo/uid').val() !== $uid))) && newData.parent().parent().parent().parent().child('misNegocios').child($uid).child($negocio).exists() === newData.exists()",
+            ".validate": "newData.hasChildren(['activo','rol','alias'])",
+            "activo": {
+              ".validate": "newData.val() === true"
+            },
+            "rol": {
+              ".validate": "newData.val() === 'operador' || newData.val() === 'administrador'"
+            },
+            "alias": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "$otro": {
+              ".validate": false
+            }
           }
         },
         "operacion": {
@@ -66,12 +80,12 @@
             }
           },
           "config": {
-            ".write": "(auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true) && newData.parent().child('control').child('revision').val() === (data.parent().child('control').exists() ? data.parent().child('control').child('revision').val() : 0) + 1 && newData.parent().child('control').child('uid').val() === auth.uid && !data.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).exists() && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('uid').val() === auth.uid && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('revision').val() === newData.parent().child('control').child('revision').val() && newData.parent().child('operaciones').child(newData.parent().child('control').child('id').val()).val() === true && newData.exists() && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('cambios').child('config').child('principal').exists() && (!data.exists() || ((newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('tipo').val() === 'rename') && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador'))",
-            ".validate": "newData.hasChildren(['name','currency']) && newData.child('name').isString() && newData.child('currency').val() === 'ARS'"
+            ".write": "(auth != null && auth.token.email_verified === true && $negocio.matches(/^ag-[0-9a-f-]{36}$/) && !root.child('negocios').child($negocio).exists() && newData.parent().parent().child('titular').val() === auth.uid && newData.exists()) || ((auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true) && newData.parent().child('control').child('revision').val() === (data.parent().child('control').exists() ? data.parent().child('control').child('revision').val() : 0) + 1 && newData.parent().child('control').child('uid').val() === auth.uid && !data.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).exists() && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('uid').val() === auth.uid && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('revision').val() === newData.parent().child('control').child('revision').val() && newData.parent().child('operaciones').child(newData.parent().child('control').child('id').val()).val() === true && newData.exists() && newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('cambios').child('config').child('principal').exists() && (!data.exists() || ((newData.parent().child('auditoria').child(newData.parent().child('control').child('id').val()).child('tipo').val() === 'rename') && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador')))",
+            ".validate": "newData.hasChildren(['name','currency']) && newData.child('name').isString() && newData.child('currency').val() === 'ARS' && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && (!newData.child('rubro').exists() || (newData.child('rubro').isString() && newData.child('rubro').val().length <= 40))"
           },
           "categorias": {
             "$id": {
-              ".write": "(auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true) && newData.parent().parent().child('control').child('revision').val() === (data.parent().parent().child('control').exists() ? data.parent().parent().child('control').child('revision').val() : 0) + 1 && newData.parent().parent().child('control').child('uid').val() === auth.uid && !data.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).exists() && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('uid').val() === auth.uid && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('revision').val() === newData.parent().parent().child('control').child('revision').val() && newData.parent().parent().child('operaciones').child(newData.parent().parent().child('control').child('id').val()).val() === true && newData.exists() && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('cambios').child('categorias').child($id).exists() && (!data.exists() && !data.parent().parent().child('config').exists() || ((newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'category' && newData.child('archivado').val() === data.child('archivado').val()) || (newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'categoryArchive' && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador' && data.exists() && newData.child('nombre').val() === data.child('nombre').val() && newData.child('archivado').isBoolean()) || (newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'inventoryImport' && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador' && !data.exists() && !data.parent().parent().child('turnos/activo').exists())))",
+              ".write": "(auth != null && auth.token.email_verified === true && $negocio.matches(/^ag-[0-9a-f-]{36}$/) && !root.child('negocios').child($negocio).exists() && newData.parent().parent().parent().child('titular').val() === auth.uid && newData.exists()) || ((auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true) && newData.parent().parent().child('control').child('revision').val() === (data.parent().parent().child('control').exists() ? data.parent().parent().child('control').child('revision').val() : 0) + 1 && newData.parent().parent().child('control').child('uid').val() === auth.uid && !data.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).exists() && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('uid').val() === auth.uid && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('revision').val() === newData.parent().parent().child('control').child('revision').val() && newData.parent().parent().child('operaciones').child(newData.parent().parent().child('control').child('id').val()).val() === true && newData.exists() && newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('cambios').child('categorias').child($id).exists() && (!data.exists() && !data.parent().parent().child('config').exists() || ((newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'category' && newData.child('archivado').val() === data.child('archivado').val()) || (newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'categoryArchive' && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador' && data.exists() && newData.child('nombre').val() === data.child('nombre').val() && newData.child('archivado').isBoolean()) || (newData.parent().parent().child('auditoria').child(newData.parent().parent().child('control').child('id').val()).child('tipo').val() === 'inventoryImport' && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('rol').val() === 'administrador' && !data.exists() && !data.parent().parent().child('turnos/activo').exists()))))",
               ".validate": "newData.hasChild('nombre') && newData.child('nombre').isString() && (!newData.child('archivado').exists() || newData.child('archivado').isBoolean())"
             }
           },
@@ -101,6 +115,19 @@
               ".validate": "newData.hasChildren(['jornada','uid','operador','fin','cantidadTurnos','totalCentavos','gananciaCentavos','medios','turnos','diferenciaCentavos']) && newData.child('operador').isString() && newData.child('cantidadTurnos').isNumber() && newData.child('cantidadTurnos').val() > 0 && newData.child('totalCentavos').isNumber() && newData.child('totalCentavos').val() >= 0"
             }
           }
+        },
+        "titular": {
+          ".read": "auth != null && auth.token.email_verified === true && root.child('negocios').child($negocio).child('miembros').child(auth.uid).child('activo').val() === true",
+          ".write": "auth != null && auth.token.email_verified === true && $negocio.matches(/^ag-[0-9a-f-]{36}$/) && !root.child('negocios').child($negocio).exists() && newData.val() === auth.uid && newData.parent().child('miembros').child(auth.uid).child('rol').val() === 'administrador' && newData.parent().child('operacion/config').exists() && newData.parent().child('operacion/categorias/cat0').exists()"
+        }
+      }
+    },
+    "misNegocios": {
+      "$uid": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.uid === $uid",
+        "$negocio": {
+          ".write": "auth != null && auth.token.email_verified === true && $negocio.matches(/^ag-[0-9a-f-]{36}$/) && (($negocio.matches(/^ag-[0-9a-f-]{36}$/) && !root.child('negocios').child($negocio).exists() && $uid === auth.uid && newData.parent().parent().parent().child('negocios').child($negocio).child('titular').val() === auth.uid) || root.child('negocios').child($negocio).child('titular').val() === auth.uid) && newData.exists() === newData.parent().parent().parent().child('negocios').child($negocio).child('miembros').child($uid).exists()",
+          ".validate": "newData.val() === true"
         }
       }
     }
