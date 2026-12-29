@@ -1,23 +1,23 @@
 {
-  "name": "La Esquinita — Gestión comercial",
-  "short_name": "La Esquinita",
+  "name": "Ágora",
+  "short_name": "Ágora",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#153d37",
-  "background_color": "#f3f5f2",
+  "background_color": "#f7f7f1",
   "lang": "es-AR",
   "icons": [
     {
-      "src": "android-icon-192x192.png",
+      "src": "agora-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "apple-icon-180x180.png",
-      "sizes": "180x180",
+      "src": "agora-512.png",
+      "sizes": "512x512",
       "type": "image/png"
     }
   ],
-  "description": "Gestión comercial de ventas, inventario, caja, proveedores, compras, vencimientos y estadísticas."
+  "description": "Ventas, stock, caja y cambios de turno para varios comercios, con una demostración de bazar sin conexión."
 }

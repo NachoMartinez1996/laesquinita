@@ -7,4 +7,3 @@ export const firebaseConfig = {
     appId: "1:247284442980:web:b2b10dd782fee44c68bc71",
     measurementId: "G-RJ1BESWR2K"
 };
-export const STORE_ID='laesquinita';
